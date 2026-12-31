@@ -11,9 +11,8 @@ export BUILDKIT_PROGRESS:=plain
 export aptCacher:=192.168.53.212
 #export aptCacher:=
 progress:=auto #plain auto
-MKVVERSION:="1.18.1"
+MKVVERSION:="2.1.0"
 FDKVERSION:="2.0.3"
-
 
 # https://marmelab.com/blog/2016/02/29/auto-documented-makefile.html
 help:
@@ -33,14 +32,11 @@ buildbin: ## build binaries
 	@echo "Build binaries"
 	docker buildx bake --file bake.hcl --progress plain buildbin
 	docker buildx bake --file bake.hcl --progress plain final --load
-	#export COMPOSE_BAKE=true
-	#docker buildx build --progress plain --target builder --build-arg FDKVERSION="${FDKVERSION}" --build-arg aptCacher="${aptCacher}" --build-arg PREFIX="/opt/" --build-arg=MKVVERSION="${MKVVERSION}"  -f ./Dockerfile --output type=tar,dest=out.tar .
 
 buildbinptf:
 	@echo "Building for arm64 and amd64"
-	docker buildx bake --file bake-multi.hcl --progress plain buildbin
-	docker buildx bake --file bake-multi.hcl --progress plain final
-
+	docker buildx bake --file bake.hcl  --set "*.platforms=linux/amd64" --set "*.platforms=linux/arm64" --progress plain buildbin
+	docker buildx bake --file bake.hcl  --progress plain final-multi
 
 run:
 	docker-compose up
@@ -53,11 +49,10 @@ check:
 	if [[ $$remote != $$local ]]; then \
    		echo "setting makemkv's version to $$remote" ; \
 		sed -i "s/MKVVERSION=*/MKVVERSION=$$remote/g" docker-compose.yml; \
-		sed -i -E "s/MKVVERSION=\"([^\"]+)/MKVVERSION=\"$$remote/g"  bake.hcl; \
-		sed -i -E "s/MKVVERSION=\"([^\"]+)/MKVVERSION=\"$$remote/g"  bake-multi.hcl; \
 		sed -i "s/MKVVERSION=1.*/MKVVERSION=$$remote/g" Dockerfile;\
 		sed -i "s/MKVVERSION=1.*/MKVVERSION=$$remote/g" compose.yml;\
 		sed -i "s/MKVVERSION:=\".*/MKVVERSION:=\"$$remote\"/g" Makefile;\
+		sed -i -E '/variable "MKVVERSION"/,/^}/ s/default = "[^"]+"/default = "'"$$remote"'"/' bake.hcl; \
 		sed -i "s/current makemkvcon's version:.*/current makemkvcon's version: $$remote/g" README.md; fi
 
 #   		#sed -i "s/FDKVERSION: .*/FDKVERSION: " ;

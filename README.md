@@ -7,7 +7,7 @@
 ![Docker Stars](https://badgen.net/docker/stars/edgd1er/docker-ripper?icon=docker&label=Stars)
 ![ImageLayers](https://badgen.net/docker/layers/edgd1er/docker-ripper?icon=docker&label=Layers)
 
-current makemkvcon's version: 1.18.1
+current makemkvcon's version: 2.1.0
 
 Forked from https://github.com/rix1337/docker-ripper
 
@@ -71,7 +71,6 @@ docker run -d \
 ```
 
 ```yaml
-version: '3.8'
 services:
   docker-ripper:
     image: edgd1er/docker-ripper
